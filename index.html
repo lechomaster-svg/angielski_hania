@@ -389,9 +389,9 @@ async function sendRank(){const R=S.round;if(!R||R.sent||!RANK.url)return;const 
   try{const base={name:(S.name||"Gość").trim().slice(0,20),mode,good:R.good,total:R.total};
     const post=d=>fetch(RANK.url+"/rest/v1/scores",{method:"POST",headers:Object.assign({"Content-Type":"application/json",Prefer:"return=minimal"},rankHeaders()),body:JSON.stringify(d)});
     let r=await post(Object.assign({seconds:Math.max(1,Math.round((R.secs||0)*10)/10)},base));if(r.status===400)r=await post(base);
-    if(!r.ok)throw new Error(r.status);R.sent=true;save();$("rankSendRow").hidden=true;const m=$("rankSendMsg");m.hidden=false;m.textContent="Dodano do rankingu! Zobacz niżej.";
+    if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,160));R.sent=true;save();$("rankSendRow").hidden=true;const m=$("rankSendMsg");m.hidden=false;m.textContent="Dodano do rankingu! Zobacz niżej.";
     const box=$("rankBox");if(box.open)loadRank(mode);else{rankNext=mode;box.open=true}}
-  catch(e){b.disabled=false;b.textContent="Nie udało się. Spróbuj ponownie"}}
+  catch(e){b.disabled=false;b.textContent="Nie udało się. Spróbuj ponownie";const m=$("rankSendMsg");m.hidden=false;m.textContent="Błąd: "+e.message}}
 if(RANK.url){$("rankBox").hidden=false;$("rankBox").addEventListener("toggle",()=>{if($("rankBox").open){loadRank(rankNext||(S.mode in RM_LABEL?S.mode:"letters"));rankNext=null}});
   document.querySelectorAll("#rankTabs button").forEach(b=>b.onclick=()=>loadRank(b.dataset.rm));$("rankSend").onclick=sendRank;$("rankNowBtn").onclick=()=>{$("rankNowBtn").hidden=true;nextWord();sendRank()}}
 function renderAll(){renderModes();renderScore();renderLevels();renderList()}
